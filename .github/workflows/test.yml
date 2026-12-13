@@ -45,7 +45,8 @@ jobs:
             $p = Start-Process (Get-Command $exe).Source -ArgumentList '--version' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out
             $v = Get-Content $out -Raw
             "${exe}: exit $($p.ExitCode) -> $v"
-            if ($p.ExitCode -ne 0 -or $v -notmatch '0\.1\.1') { $failed = $true }
+            $want = (Get-Content "bucket/$exe.json" -Raw | ConvertFrom-Json).version
+            if ($p.ExitCode -ne 0 -or $v -notmatch [regex]::Escape($want)) { $failed = $true }
           }
           Get-Command hrn-ast | Out-Null
           if ($failed) { exit 1 }
