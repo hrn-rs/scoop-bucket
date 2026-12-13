@@ -38,11 +38,17 @@ jobs:
       - name: Run --version
         shell: pwsh
         run: |
-          $hrn = hrn --version
-          $desk = hrn-desk --version
-          "$hrn"; "$desk"
-          if ("$hrn" -notmatch '0\.1\.1' -or "$desk" -notmatch '0\.1\.1') { exit 1 }
+          # hrn-desk is a GUI-subsystem exe, so capture its stdout through a file.
+          $failed = $false
+          foreach ($exe in 'hrn', 'hrn-desk') {
+            $out = Join-Path $env:RUNNER_TEMP "$exe.txt"
+            $p = Start-Process (Get-Command $exe).Source -ArgumentList '--version' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $out
+            $v = Get-Content $out -Raw
+            "${exe}: exit $($p.ExitCode) -> $v"
+            if ($p.ExitCode -ne 0 -or $v -notmatch '0\.1\.1') { $failed = $true }
+          }
           Get-Command hrn-ast | Out-Null
+          if ($failed) { exit 1 }
 
       - name: Check Start Menu shortcut
         shell: pwsh
