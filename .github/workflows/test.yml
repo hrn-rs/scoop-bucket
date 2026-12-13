@@ -11,6 +11,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Validate manifests are JSON
         shell: pwsh
@@ -25,7 +27,7 @@ jobs:
 
       - name: Add bucket from checkout
         shell: pwsh
-        run: scoop bucket add hrn-rs "$env:GITHUB_WORKSPACE"
+        run: scoop bucket add hrn-rs "file:///$($env:GITHUB_WORKSPACE -replace '\\','/')"
 
       - name: Install
         shell: pwsh
