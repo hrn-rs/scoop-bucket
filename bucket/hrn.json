@@ -1,0 +1,29 @@
+{
+    "version": "0.1.1",
+    "description": "Multi-agent terminal multiplexer (ConPTY) and modular Rust coding harness",
+    "homepage": "https://github.com/hrn-rs/hrn",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/hrn-rs/hrn/releases/download/v0.1.1/hrn-x86_64-pc-windows-msvc.zip",
+            "hash": "f5a05fb42c634483cf97d482eb8012e6057b673eae265464315adfc4966f14d9"
+        }
+    },
+    "bin": [
+        "hrn.exe",
+        "hrn-ast.exe"
+    ],
+    "checkver": {
+        "github": "https://github.com/hrn-rs/hrn"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/hrn-rs/hrn/releases/download/v$version/hrn-x86_64-pc-windows-msvc.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt"
+                }
+            }
+        }
+    }
+}

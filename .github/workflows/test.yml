@@ -1,0 +1,49 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifests are JSON
+        shell: pwsh
+        run: Get-ChildItem bucket/*.json | ForEach-Object { Get-Content $_ -Raw | ConvertFrom-Json | Out-Null }
+
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1
+          ./install-scoop.ps1 -RunAsAdmin
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\scoop\shims"
+
+      - name: Add bucket from checkout
+        shell: pwsh
+        run: scoop bucket add hrn-rs "$env:GITHUB_WORKSPACE"
+
+      - name: Install
+        shell: pwsh
+        run: |
+          scoop install hrn-rs/hrn hrn-rs/hrn-desk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Run --version
+        shell: pwsh
+        run: |
+          $hrn = hrn --version
+          $desk = hrn-desk --version
+          "$hrn"; "$desk"
+          if ("$hrn" -notmatch '0\.1\.1' -or "$desk" -notmatch '0\.1\.1') { exit 1 }
+          Get-Command hrn-ast | Out-Null
+
+      - name: Check Start Menu shortcut
+        shell: pwsh
+        run: |
+          $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Scoop Apps\hrn desk.lnk'
+          if (-not (Test-Path $lnk)) { Write-Error "missing $lnk"; exit 1 }
